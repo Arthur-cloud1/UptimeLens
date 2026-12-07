@@ -117,3 +117,22 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
 ## About
 
 Built as a hands-on cloud security and DevOps learning project, with AI-assisted guidance along the way. I ran it on a real AWS EC2 instance, broke it a few times (full disk, locked-out SSH, a diverged git history), and fixed it each time.
+
+## Security scanning
+
+UptimeLens images are scanned with [Trivy](https://trivy.dev) on every push to `main`, using GitHub Actions. The build fails if the image has a fixable HIGH or CRITICAL vulnerability in its operating system layer.
+
+**What I did**
+- Moved the base image from `node:20` to `node:24-slim`, which cut the image from about 1.6GB to about 370MB and removed a lot of unused packages.
+- Added `apt-get upgrade` to the Dockerfile so the image picks up Debian security patches at build time.
+- Cleared the 2 vulnerabilities in the app's own dependencies with `npm audit fix`.
+
+**Known and accepted**
+- One CRITICAL finding in `zlib1g` (CVE-2023-45853) has no patch: Debian has marked it `will_not_fix`. It affects a zip-creation function this app doesn't use.
+- Several HIGH findings sit in the packages bundled inside npm itself, not in the app. They are not covered by the CI check yet.
+
+**Not done yet**
+- Scanning the app's own Node packages in CI.
+- Moving to a minimal base image.
+
+I'm learning this with guidance, so treat it as a learning project, not a production-hardened system.
