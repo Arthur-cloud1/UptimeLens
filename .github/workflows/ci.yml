@@ -21,3 +21,5 @@ jobs:
           ignore-unfixed: true
           vuln-type: os
           exit-code: '1'
+      - name: Check app dependencies
+        run: npm audit --audit-level=high
