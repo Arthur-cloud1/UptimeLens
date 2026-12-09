@@ -114,7 +114,7 @@
           document.getElementById('uptime').textContent = formatUptime(latest.uptime_seconds);
           setLevel(document.getElementById('disk-card'), level(disk));
           setLevel(document.getElementById('mem-card'), level(mem));
-
+          setLevel(document.getElementById('uptime-card'), 'green');
           readings.slice(0, 10).forEach(s => {
             const row = document.createElement('div');
             row.className = 'row';
