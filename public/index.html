@@ -61,6 +61,7 @@
     <div class="cards">
       <div class="card" id="disk-card"><div class="label">Disk</div><div class="value" id="disk">--</div></div>
       <div class="card" id="mem-card"><div class="label">Memory</div><div class="value" id="mem">--</div></div>
+      <div class="card" id="uptime-card"><div class="label">Uptime</div><div class="value" id="uptime">--</div></div>
       <div class="card" id="alerts-card"><div class="label">Open alerts</div><div class="value" id="open-count">--</div></div>
     </div>
 
@@ -110,6 +111,7 @@
 
           document.getElementById('disk').textContent = disk + '%';
           document.getElementById('mem').textContent = mem + '%';
+          document.getElementById('uptime').textContent = formatUptime(latest.uptime_seconds);
           setLevel(document.getElementById('disk-card'), level(disk));
           setLevel(document.getElementById('mem-card'), level(mem));
 
@@ -164,6 +166,15 @@
 
     refresh();
     setInterval(refresh, 60000);
+    
+    function formatUptime(seconds) {
+      const s = Number(seconds);
+      if (!s) return '--';
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return d + 'd ' + h + 'h ' + m + 'm';
+    }    
   </script>
 </body>
 </html>
