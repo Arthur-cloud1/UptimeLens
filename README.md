@@ -61,9 +61,10 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
    ```bash
    DB_PASSWORD=choose-a-strong-password
    API_KEY=$(openssl rand -hex 16)
+   SNS_TOPIC_ARN=arn:aws:sns:REGION:ACCOUNT_ID:YOUR_TOPIC_NAME
    ```
 
-   Run `openssl rand -hex 16` yourself and paste the result after `API_KEY=`.
+   Run `openssl rand -hex 16` yourself and paste the result after `API_KEY=`. `SNS_TOPIC_ARN` is the address of your own AWS SNS topic, which sends the alert emails. Create the topic in AWS first and replace the placeholder values with your own.
 
 3. Start the app and the database:
 
