@@ -91,7 +91,7 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
    * * * * * /home/ubuntu/UptimeLens/send-stats.sh >> /home/ubuntu/send-stats.log 2>&1
    ```
 
-6. Open `http://YOUR_SERVER_IP:3000`. Readings appear within a minute.
+6. In your AWS security group, add an inbound rule for **port 3000** with the source set to **My IP**. Then open `http://YOUR_SERVER_IP:3000`. Readings appear within a minute. If the page times out, your IP address may have changed, so set the rule to **My IP** again.
 
 ## Security notes
 
