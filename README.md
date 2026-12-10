@@ -98,7 +98,7 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
 - Write routes require an `x-api-key` header. Without the right key the server answers `401 Unauthorized`.
 - Secrets live in `.env`, passed into the container by Docker Compose. They are not in the code or in GitHub.
 - The database is not published to the internet, only the app container can reach it.
-- On the cloud server, SSH is restricted to my own IP in the AWS security group, and unused ports are closed.
+- On the cloud server, SSH and the dashboard port (3000) are restricted to my own IP in the AWS security group, and unused ports are closed.
 - The server's IAM role can only publish to one SNS topic, nothing else.
 
 ## Known limitations
@@ -111,10 +111,8 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
 
 ## Roadmap
 
-- An uptime card on the dashboard (the data is already collected)
-- Restrict port 3000 in the security group
 - HTTPS and a login for the dashboard
-
+- A minimal base image to shrink the Docker image further
 ## About
 
 Built as a hands-on cloud security and DevOps learning project, with AI-assisted guidance along the way. I ran it on a real AWS EC2 instance, broke it a few times (full disk, locked-out SSH, a diverged git history), and fixed it each time.
