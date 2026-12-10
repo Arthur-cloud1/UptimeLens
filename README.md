@@ -33,7 +33,7 @@ A small, self-hosted dashboard that shows how healthy your server is at a glance
 
 ## Tech
 
-Node.js, Express, PostgreSQL, Docker and Docker Compose, Bash and cron, GitHub Actions (CI builds the Docker image on every push).
+Node.js, Express, PostgreSQL, Docker and Docker Compose, Bash and cron, GitHub Actions (CI builds the image, runs Trivy and npm audit), Amazon ECR, AWS SNS and IAM for email alerts.
 
 ## API
 
@@ -98,20 +98,20 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
 - Secrets live in `.env`, passed into the container by Docker Compose. They are not in the code or in GitHub.
 - The database is not published to the internet, only the app container can reach it.
 - On the cloud server, SSH is restricted to my own IP in the AWS security group, and unused ports are closed.
+- The server's IAM role can only publish to one SNS topic, nothing else.
 
 ## Known limitations
 
 - The dashboard has no login, so anyone who can reach port 3000 can read the numbers. Writes are protected, reads are not.
 - The API key travels over plain HTTP. For real use, put the app behind HTTPS.
 - Alert limits (85% disk, 90% memory) are fixed in `index.js`.
-- Notifications (email or Slack) are not built yet. Alerts only show on the dashboard.
+- Alert notifications are email only (AWS SNS). Slack or Discord are not built.
 - The `container_status` and `deploy_log` tables exist but nothing writes to them yet.
 
 ## Roadmap
 
-- Email or Slack notifications for new alerts
-- Automatic deploy with GitHub Actions
-- Trivy vulnerability scan on the Docker image
+- An uptime card on the dashboard (the data is already collected)
+- Restrict port 3000 in the security group
 - HTTPS and a login for the dashboard
 
 ## About
@@ -126,13 +126,23 @@ UptimeLens images are scanned with [Trivy](https://trivy.dev) on every push to `
 - Moved the base image from `node:20` to `node:24-slim`, which cut the image from about 1.6GB to about 370MB and removed a lot of unused packages.
 - Added `apt-get upgrade` to the Dockerfile so the image picks up Debian security patches at build time.
 - Cleared the 2 vulnerabilities in the app's own dependencies with `npm audit fix`.
+- Added an `npm audit` step to CI that checks the app's own packages.
 
 **Known and accepted**
 - One CRITICAL finding in `zlib1g` (CVE-2023-45853) has no patch: Debian has marked it `will_not_fix`. It affects a zip-creation function this app doesn't use.
 - Several HIGH findings sit in the packages bundled inside npm itself, not in the app. They are not covered by the CI check yet.
 
 **Not done yet**
-- Scanning the app's own Node packages in CI.
 - Moving to a minimal base image.
 
 I'm learning this with guidance, so treat it as a learning project, not a production-hardened system.
+
+## Container registry (Amazon ECR)
+
+The Docker image is stored in a private Amazon ECR repository (`uptimelens`, eu-west-1).
+
+- Image built from the Dockerfile, tagged `v1`, and pushed with the AWS CLI.
+- Docker logs in to ECR with a short-lived token from `aws ecr get-login-password`.
+- ECR's own scan of the image found 18 issues: 0 Critical, 6 High, 7 Medium, 5 Low. All are Debian system packages (glibc, util-linux), none are in the app's own code.
+- CI also runs Trivy, which fails the build on fixable HIGH/CRITICAL findings.
+- The push is manual for now. It is not part of CI yet.
