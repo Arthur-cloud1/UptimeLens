@@ -115,7 +115,7 @@ You need Docker, Docker Compose and git on the machine you want to monitor.
 - A minimal base image to shrink the Docker image further
 ## About
 
-Built as a hands-on cloud security and DevOps learning project, with AI-assisted guidance along the way. I ran it on a real AWS EC2 instance, broke it a few times (full disk, locked-out SSH, a diverged git history), and fixed it each time.
+Built as a hands-on cloud security and DevOps learning project, with assisted guidance along the way. I ran it on a real AWS EC2 instance, broke it a few times (full disk, locked-out SSH, a diverged git history), and fixed it each time.
 
 ## Security scanning
 
